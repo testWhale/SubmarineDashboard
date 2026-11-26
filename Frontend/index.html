@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submarine Dashboard</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #000b14; font-family: sans-serif; }
+        canvas { display: block; }
+        #overlay {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: #00ffcc;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 5px;
+            pointer-events: none;
+            border: 1px solid #00ffcc;
+        }
+    </style>
+</head>
+<body>
+    <div id="overlay">
+        <strong>Telemetry Status:</strong> Connected<br>
+        <span id="coords">Yaw: 0 | Pitch: 0 | Roll: 0</span>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+            "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.19/+esm"
+        }
+    }
+    </script>
+    <script type="module" src="/Frontend/main.js"></script>
+</body>
+</html>
