@@ -1,43 +1,48 @@
 # SubmarineDashboard
 
-A browser-based pilot telemetry dashboard for the MAKO human-powered submarine, showing the submarine's orientation (yaw, pitch, roll) as a live 3D model alongside depth readings.
+A browser-based telemetry dashboard **prototype** for the MAKO human-powered submarine, built with Python, Flask and Three.js. It shows the submarine's orientation (yaw, pitch, roll) on a 3D model, with an IMU panel and a depth panel.
+
+> **Live sensor ingestion is not included.** In this repository, every value comes from **simulated on-screen inputs** (sliders). This is not a complete operational submarine telemetry system; see [Known limitations](#known-limitations).
 
 | | |
 |---|---|
-| **What it is** | A Flask-served Three.js dashboard that visualises IMU orientation and depth for a submarine pilot |
+| **What it is** | A Flask-served Three.js dashboard prototype that visualises IMU orientation and depth from simulated inputs |
 | **Why it exists** | The pilot of a human-powered submarine has very limited visibility and needs orientation and depth at a glance |
 | **Stack** | Python (Flask), JavaScript (Three.js, lil-gui), glTF 3D models |
-| **My role** | I built the dashboard software as part of the MAKO submarine team |
+| **My role** | I built this dashboard prototype as part of the MAKO submarine team |
 | **Run it** | `pip install -r Backend/requirements.txt` → `python Backend/app.py` → open http://localhost:5000 |
 
 > **About this repository:** This is a newly prepared publication copy. The original working folder had no Git history, so the history here starts at publication and does not reflect the original development timeline.
 
 ---
 
+## What this repository contains, and what it doesn't
+
+| | Status |
+|---|---|
+| **Implemented here** | Flask server for the page and model assets; Three.js 3D view with orbit camera; yaw/pitch/roll mapped to model rotation; MPU-9250 and pressure-sensor panels driven by simulated inputs; standalone CSV-to-JSON utility |
+| **Prototype only** | The sensor panels take values from on-screen sliders, not from sensors; a car model stands in for the submarine; the connection label is static |
+| **Wider MAKO hardware integration (not in this repository)** | The submarine's telemetry system reads an MPU-9250 9-axis IMU, an MS5837-30BA depth and pressure sensor and an RPM sensor. That ingestion code is not published here |
+| **Remaining limitations** | See [Known limitations](#known-limitations) |
+
 ## Project context
 
-MAKO is a human-powered submarine racing project. Inside the submarine, the pilot needs to know the vessel's attitude and depth without relying on outside visual references. This dashboard is the pilot-facing display: it turns orientation and depth values into a 3D model and readouts the pilot can understand at a glance.
+MAKO is a human-powered submarine racing project. Inside the submarine, the pilot needs to know the vessel's attitude and depth without relying on outside visual references. This prototype explores the pilot-facing display: it turns orientation and depth values into a 3D model and readouts that are quick to read.
 
-The wider MAKO telemetry system translates raw sensor data from the following hardware into pilot information:
-
-- **MPU-9250**: 9-axis IMU (gyroscope, accelerometer, magnetometer), used for yaw, pitch and roll
-- **MS5837-30BA**: depth and pressure sensor
-- **RPM sensor**: propulsion speed
-
-The team's result was a 33% improvement over 2025.
+The MAKO team placed 3rd at eISR 2026 in Best Run, Best Speed and Best Time. That is a whole-team result for the submarine, not an outcome of this dashboard alone.
 
 ## My contributions
 
 - Built the Flask backend that serves the dashboard and 3D model assets, including the correct MIME type for USDZ models
 - Built the Three.js frontend: scene, lighting, PBR rendering, orbit camera, and automatic scaling and centring of whatever model is loaded
 - Mapped yaw, pitch and roll (degrees) onto the model's rotation, using YXZ rotation order so the angles apply in yaw → pitch → roll order
-- Built the sensor panels: an MPU-9250 panel for orientation and a pressure-sensor panel for depth
-- Wrote an earlier CSV-to-JSON processing script (`Backend/Process/processing.py`) for replaying logged time/speed data
+- Built the simulated-input sensor panels: an MPU-9250 panel for orientation and a pressure-sensor panel for depth
+- Wrote a CSV-to-JSON processing script (`Backend/Process/processing.py`) for replaying logged time/speed data; it runs standalone
 
-## Key features
+## Key features (prototype)
 
-- Real-time 3D orientation view driven by yaw, pitch and roll
-- Separate panels for IMU (MPU-9250) and depth (pressure sensor) data
+- 3D orientation view driven by yaw, pitch and roll from simulated inputs
+- Separate panels for IMU (MPU-9250) and depth (pressure sensor) values
 - Automatic model normalisation, so any glTF/GLB model is scaled to a consistent size and rotates about its centre
 - Orbit camera controls for inspecting the model from any angle
 - Single-command local server: the dashboard and its assets are served from one Flask process
@@ -70,7 +75,7 @@ Backend/Process/processing.py  (standalone utility)
 
 None are needed to run this repository. In this version, the dashboard's values come from the on-screen controls, so it runs on any computer with a WebGL-capable browser.
 
-On the submarine, the telemetry system uses the MPU-9250, the MS5837-30BA and an RPM sensor (see [Project context](#project-context)).
+The submarine's own telemetry system uses an MPU-9250, an MS5837-30BA and an RPM sensor; that integration is not part of this repository.
 
 ## Software requirements
 
@@ -131,13 +136,13 @@ I checked these steps on Python 3 with the pinned dependencies:
 
 ## Known limitations
 
-- **The live sensor link is not in this repository.** Here, yaw, pitch, roll and depth come from the on-screen sliders. The code that reads the MPU-9250, MS5837-30BA and RPM sensor is not included.
-- **The "Telemetry Status: Connected" label is static text.** It does not reflect a real connection state.
-- **The placeholder model is a car.** `main.js` loads `car.glb`. `submarine.usdz` is included, but Three.js's `GLTFLoader` cannot load USDZ; the submarine model would first need converting to GLB.
-- **The depth readout target is missing.** The depth slider updates an element with id `depth-val`, which is not yet in `index.html`, so depth is shown only on the slider.
-- **The RPM sensor is not displayed.** There is no RPM panel yet.
-- **`processing.py` is not wired to any endpoint.** It was used in an earlier CSV-upload prototype and now runs only as a standalone script.
-- **The server is for development only.** `app.py` runs with `debug=True` on `0.0.0.0` and CORS enabled for all origins. Do not expose it on an untrusted network.
+- **Simulated sensor inputs.** Yaw, pitch, roll and depth come from on-screen sliders. No sensor data is read; the code that reads the MPU-9250, MS5837-30BA and RPM sensor is not in this repository.
+- **Placeholder car model.** `main.js` loads `car.glb`. `submarine.usdz` is included, but Three.js's `GLTFLoader` cannot load USDZ, so the submarine model would first need converting to GLB.
+- **Static connection-status label.** "Telemetry Status: Connected" is fixed text and does not reflect any real connection.
+- **No dedicated depth readout.** The depth slider updates an element with id `depth-val`, which does not exist in `index.html`, so depth appears only on the slider.
+- **No rotational speed (RPM) panel.** RPM data is not displayed.
+- **Standalone CSV processing.** `Backend/Process/processing.py` is not connected to any endpoint and runs only as a separate script.
+- **Development-only Flask configuration.** `app.py` runs with `debug=True` on `0.0.0.0`, with CORS enabled for all origins. Do not expose it on an untrusted network.
 
 ## Credits and attribution
 
